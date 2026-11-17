@@ -59,3 +59,6 @@ w x = y where
 
 {-# REWRITE foo-β bar #-}
 	tab : A
+
+⟨_⟩⧻_ : A → A → A
+⟨ x ⟩⧻ y = x

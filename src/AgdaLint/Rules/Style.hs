@@ -34,7 +34,7 @@ styleRules =
   , rule "withAlignment" Warning "the | of a with-clause is not aligned (... | p)" checkWithAlignment
   , rule "unicodeInstance" Warning "use {{ }} instead of ⦃ ⦄" checkUnicodeInstance
   , rule "asciiPrime" Warning "names use ′ instead of the ascii '" checkAsciiPrime
-  , rule "missingFixity" Warning "operators (names starting or ending in _) have a fixity declaration" checkMissingFixity
+  , rule "missingFixity" Warning "infix operators (names starting and ending in _) have a fixity declaration" checkMissingFixity
   , rule "beginSameLine" Warning "begin goes on the line with the proof it starts" checkBeginSameLine
   , rule "whereLayout" Warning "where goes on its own line below the clause" checkWhereLayout
   , rule "stackedPrivate" Warning "private and variable go on separate lines" checkStackedPrivate
@@ -233,7 +233,7 @@ checkMissingFixity _ f =
   , let l = clauseHead c
   , Just n <- [tokText <$> runTokens (name <* word ":") (codeTokens l)]
   , n /= "_"
-  , "_" `T.isPrefixOf` n || "_" `T.isSuffixOf` n
+  , "_" `T.isPrefixOf` n && "_" `T.isSuffixOf` n
   , Set.notMember n (srcFixities f)
   ]
 

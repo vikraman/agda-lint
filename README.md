@@ -84,7 +84,7 @@ asciiArrow = ["src/Syntax.agda:12"]
 | `withAlignment`       | warning |           | `... \|` is not aligned                         |
 | `unicodeInstance`     | warning | fix       | `{{ }}`, not `⦃ ⦄`                              |
 | `asciiPrime`          | warning | fix       | `′`, not `'`                                    |
-| `missingFixity`       | warning |           | operators have a fixity                         |
+| `missingFixity`       | warning |           | infix operators have a fixity                   |
 | `beginSameLine`       | warning |           | `begin` is on the line of its proof             |
 | `whereLayout`         | warning |           | `where` is on its own line                      |
 | `stackedPrivate`      | warning |           | `private` and `variable` on separate lines      |
