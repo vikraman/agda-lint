@@ -105,11 +105,11 @@ rewriteSuffixes = ["-β", "-η"]
 "`Unit" = "`𝟙"
 
 [[sorts]]
-heads = ["⊢ᵛ", "Val"]                  # type mentions one of these
+heads = ["⊢ᵛ", "Val"]                  # type mentions one of these (or Val₁)
 letters = "VW"
 
 [[sorts]]
-exact = ["Ty"]                         # type is exactly this
+exact = ["Ty"]                         # type is exactly this (or Ty₁)
 letters = "XYZ"
 reserved = true                        # nothing else may use the letters
 

@@ -76,3 +76,6 @@ loc a₀ = a₁
 
 fn : (F : Ty → Val A) (M : {Y : Ty} → Val Y) → A
 fn F M = M
+
+ix : (X : Ty₁) → Ty₁
+ix X = X

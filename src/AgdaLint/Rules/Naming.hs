@@ -284,10 +284,11 @@ checkReservedLetter SortOpts {sorts} _ f =
       HeadsAnyOf hs   -> hs
       ExactlyOneOf es -> es
 
+-- heads match up to subscripts, like letters
 sortMatches :: [Text] -> SortSpec -> Bool
 sortMatches cod s = case sortMatch s of
-  HeadsAnyOf hs   -> any (`elem` hs) cod
-  ExactlyOneOf es -> case cod of [c] -> c `elem` es; _ -> False
+  HeadsAnyOf hs   -> any (hasLetterFrom hs) cod
+  ExactlyOneOf es -> case cod of [c] -> hasLetterFrom es c; _ -> False
 
 -- clause names without named-argument keys
 clauseNames :: Clause -> [Text]
