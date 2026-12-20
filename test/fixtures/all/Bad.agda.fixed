@@ -62,3 +62,15 @@ w x = y where
 
 ⟨_⟩⧻_ : A → A → A
 ⟨ x ⟩⧻ y = x
+
+d₀ : A → A
+d₀ x = x
+
+e : A → A
+e = d₀
+
+loc : A → A
+loc a₀ = a₁
+  where
+  a₁ : A
+  a₁ = a₀

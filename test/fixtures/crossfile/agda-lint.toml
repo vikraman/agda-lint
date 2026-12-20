@@ -1,3 +1,4 @@
 [rules]
 prefixType = "error"
 unusedVariable = "warning"
+unneededSubscript = "warning"

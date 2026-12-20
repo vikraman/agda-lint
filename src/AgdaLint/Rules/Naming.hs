@@ -314,12 +314,16 @@ subscripted t = case T.unpack t of
   c : rest@(_ : _) | isLetter c, all isSubscript rest -> Just (T.singleton c, T.pack rest)
   _ -> Nothing
 
+-- names defined in the file or its imports
+defined :: Context -> SourceFile -> Set Text
+defined ctx f = Map.findWithDefault (srcDefinitions f) (srcPath f) (ctxDefinitions ctx)
+
 checkUnneededSubscript :: ExemptOpts -> Check
-checkUnneededSubscript ExemptOpts {subscriptExempt} _ f =
+checkUnneededSubscript ExemptOpts {subscriptExempt} ctx f =
   [ finding (clausePos c) (v <> " is the only " <> letter <> " here; use " <> letter)
   | c <- relevantClauses subscriptExempt f
   , let names = Set.fromList (clauseNames c)
-        families = Map.fromListWith Set.union [(letter, Set.singleton t) | t <- toList names, Just (letter, _) <- [subscripted t]]
+        families = Map.fromListWith Set.union [(letter, Set.singleton t) | t <- toList (names Set.\\ defined ctx f), Just (letter, _) <- [subscripted t]]
   , (letter, vs) <- Map.toList families
   , Set.notMember letter names
   , [v] <- [Set.toList vs]
@@ -328,12 +332,12 @@ checkUnneededSubscript ExemptOpts {subscriptExempt} _ f =
   ]
 
 checkPairSubscript :: PairOpts -> Check
-checkPairSubscript PairOpts {pairs, pairSkip, subscriptExempt} _ f =
+checkPairSubscript PairOpts {pairs, pairSkip, subscriptExempt} ctx f =
   [ finding (clausePos c) (T.unwords (Set.toList used) <> ": use " <> a <> " and " <> b)
   | c <- relevantClauses subscriptExempt f
   , let names = Set.fromList (clauseNames c)
   , Pair a b <- active
-  , let used = Set.filter (hasLetterFrom [a, b]) names
+  , let used = Set.filter (hasLetterFrom [a, b]) (names Set.\\ defined ctx f)
   , Set.size used == 2
   , used /= Set.fromList [a, b]
   , Set.null (Set.intersection used (srcNamedKeys f))

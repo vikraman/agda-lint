@@ -50,6 +50,7 @@ data SourceFile = SourceFile
   , srcFixities     :: Set Text
   , srcNamedKeys    :: Set Text
   , srcModuleParams :: Set Text
+  , srcDefinitions  :: Set Text
   , srcTokenCounts  :: Map Text Int
   }
 
@@ -84,18 +85,20 @@ analyse :: FilePath -> Text -> Either String SourceFile
 analyse path src = do
   ls <- lexFile path src
   let code = filter ((`elem` [Code, Blank]) . lineRole) ls
+      cs = clauses code
   pure SourceFile
     { srcPath = path
     , srcLines = ls
     , srcModule = listToMaybe (mapMaybe (fmap tokText . runTokens (word "module" *> name) . codeTokens) code)
     , srcOpens = mapMaybe openDecl code
-    , srcClauses = clauses code
+    , srcClauses = cs
     , srcVariables = variables code
     , srcSyntax = Map.fromList (mapMaybe notation code)
     , srcFixities = Set.fromList (concatMap fixity code)
     , srcNamedKeys = Set.fromList (concatMap (namedKeys . codeTokens) code)
     , srcModuleParams =
         Set.fromList [tokText n | l <- code, firstText l == Just "module", b <- binders (codeTokens l), n <- binderNames b]
+    , srcDefinitions = Set.fromList (definitions cs)
     , srcTokenCounts = Map.fromListWith (+) [(tokText t, 1) | l <- code, t <- wordsOf l]
     }
 
@@ -193,6 +196,20 @@ variables = go False
       where
         toks = texts (codeTokens l)
     decl ts = let (ns, ty) = break ((== ":") . tokText) ts in VariableDecl ns (drop 1 (texts ty))
+
+-- names declared by a signature line
+signature :: Line -> Maybe [Token]
+signature l = case break ((== ":") . tokText) (codeTokens l) of
+  (ns@(_ : _), _ : _) | all ((== Word) . tokKind) ns -> Just ns
+  _ -> Nothing
+
+-- defined names, not let or where locals
+definitions :: [Clause] -> [Text]
+definitions cs = [tokText n | c <- cs, l <- entries c, Just ns <- [signature l], n <- ns]
+  where
+    entries c
+      | "=" `elem` texts (codeTokens (clauseHead c)) = [clauseHead c]
+      | otherwise = clauseLines c
 
 -- binders on one line
 binders :: [Token] -> [Binder]

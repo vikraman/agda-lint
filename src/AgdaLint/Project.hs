@@ -22,6 +22,8 @@ data Context = Context
   , ctxNotations :: Map FilePath (Map Text Notation)
   , ctxOperators :: Set Text
   , ctxImporters :: Map FilePath [SourceFile]
+  -- names defined in each file's import closure
+  , ctxDefinitions :: Map FilePath (Set Text)
   }
 
 mkContext :: [SourceFile] -> Context
@@ -31,6 +33,7 @@ mkContext files =
     , ctxNotations = visibleNotations closures
     , ctxOperators = notationOperators files
     , ctxImporters = importers closures
+    , ctxDefinitions = Map.map (foldMap srcDefinitions) closures
     }
   where
     closures = importClosures files

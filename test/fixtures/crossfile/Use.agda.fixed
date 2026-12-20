@@ -4,3 +4,9 @@ open import Lib.Syntax
 
 f : ⟦ A ⟧ → ⟦ B ⟧
 f x = x
+
+h : Set
+h = x₀
+
+k : Set → Set
+k M₁ = M₁

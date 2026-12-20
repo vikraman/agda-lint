@@ -5,5 +5,6 @@ variable
 
 postulate
   Val : Set → Set
+  x₀ : Set
 
 syntax Val X = ⟦ X ⟧
