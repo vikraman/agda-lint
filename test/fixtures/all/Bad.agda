@@ -79,3 +79,12 @@ fn F M = M
 
 ix : (X : Ty₁) → Ty₁
 ix X = X
+
+K : Set → Set
+K B = B
+
+ret : (K₁ : A) → K A
+ret K₁ = K₁
+
+two : (M₁ : A) (M₂ : A) → A
+two M₁ M₂ = M₁

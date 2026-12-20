@@ -1,4 +1,4 @@
 Lib/Syntax.agda:4:7: warning [unusedVariable] C is declared but never used
 Use.agda:5:5: error [prefixType] use the syntax form: ⟦ A ⟧
 Use.agda:5:13: error [prefixType] use the syntax form: ⟦ B ⟧
-Use.agda:12:1: warning [unneededSubscript] M₁ is the only M here; use M
+Use.agda:12:3: warning [unneededSubscript] M₁ is the only M here; use M

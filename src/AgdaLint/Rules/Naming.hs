@@ -22,7 +22,7 @@ import           Data.List       (find, isPrefixOf, unsnoc)
 import qualified Data.List       as List
 import           Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import           Data.Maybe      (fromMaybe, mapMaybe)
+import           Data.Maybe      (fromMaybe, isJust, listToMaybe, mapMaybe)
 import           Data.Set        (Set)
 import qualified Data.Set        as Set
 import           Data.Text       (Text)
@@ -43,7 +43,7 @@ namingRules =
   , core (ruleWith "bannedName" Error "names listed in [bannedNames]" ["bannedNames", "fixBannedNames"] checkBannedName)
   , core (ruleWith "sortLetter" Warning "typed binders and variables use the letters configured in [[sorts]]" ["sorts"] checkSortLetter)
   , core (ruleWith "reservedLetter" Error "letters of a reserved sort are not used for binders of other types" ["sorts"] checkReservedLetter)
-  , ruleWith "unneededSubscript" Warning "a lone M₁ in a clause should be M" ["subscriptExempt"] checkUnneededSubscript
+  , ruleWith "unneededSubscript" Warning "a lone M₁ in a definition should be M" ["subscriptExempt"] checkUnneededSubscript
   , core (ruleWith "pairSubscript" Warning "two of a kind use the letter pair (M N), not M M₁" ["pairs", "pairSkip", "subscriptExempt"] checkPairSubscript)
   , rule "unusedVariable" Warning "generalizable variables that are never used" checkUnusedVariable
   ]
@@ -298,17 +298,29 @@ clauseNames = concatMap (dropKeys . codeTokens) . clauseLines
     dropKeys (t : ts) = [tokText t | tokKind t == Word] ++ dropKeys ts
     dropKeys [] = []
 
--- clauses for subscript rules
-relevantClauses :: Maybe [Text] -> SourceFile -> [Clause]
-relevantClauses exempt f =
-  [ c
-  | c <- srcClauses f
-  , firstText (clauseHead c) /= Just "syntax"
-  , not (any (`elem` clauseNames c) (fromMaybe [] exempt))
+-- a signature with its equations
+definitionUnits :: [Clause] -> [[Clause]]
+definitionUnits = reverse . map reverse . foldl' step []
+  where
+    -- units are built in reverse, so the start is last
+    step (u : us) c
+      | not (isSignature c), Just (_, h) <- unsnoc u, isSignature h, indentOf (clauseHead h) == indentOf (clauseHead c) = (c : u) : us
+    step us c = [c] : us
+    isSignature = isJust . signature . clauseHead
+
+-- definitions for subscript rules
+relevantUnits :: Maybe [Text] -> SourceFile -> [[Clause]]
+relevantUnits exempt f =
+  [ u
+  | u <- definitionUnits [c | c <- srcClauses f, firstText (clauseHead c) /= Just "syntax"]
+  , not (any (`elem` concatMap clauseNames u) (fromMaybe [] exempt))
   ]
 
-clausePos :: Clause -> Pos
-clausePos c = Pos (lineNo (clauseHead c)) 0
+-- first use of one of these names
+firstUse :: Set Text -> [Clause] -> Pos
+firstUse vs u = case [tokPos t | c <- u, l <- clauseLines c, t <- codeTokens l, Set.member (tokText t) vs] of
+  p : _ -> p
+  []    -> Pos (maybe 0 (lineNo . clauseHead) (listToMaybe u)) 0
 
 subscripted :: Text -> Maybe (Text, Text)
 subscripted t = case T.unpack t of
@@ -321,9 +333,9 @@ defined ctx f = Map.findWithDefault (srcDefinitions f) (srcPath f) (ctxDefinitio
 
 checkUnneededSubscript :: ExemptOpts -> Check
 checkUnneededSubscript ExemptOpts {subscriptExempt} ctx f =
-  [ finding (clausePos c) (v <> " is the only " <> letter <> " here; use " <> letter)
-  | c <- relevantClauses subscriptExempt f
-  , let names = Set.fromList (clauseNames c)
+  [ finding (firstUse (Set.singleton v) u) (v <> " is the only " <> letter <> " here; use " <> letter)
+  | u <- relevantUnits subscriptExempt f
+  , let names = Set.fromList (concatMap clauseNames u)
         families = Map.fromListWith Set.union [(letter, Set.singleton t) | t <- toList (names Set.\\ defined ctx f), Just (letter, _) <- [subscripted t]]
   , (letter, vs) <- Map.toList families
   , Set.notMember letter names
@@ -334,9 +346,9 @@ checkUnneededSubscript ExemptOpts {subscriptExempt} ctx f =
 
 checkPairSubscript :: PairOpts -> Check
 checkPairSubscript PairOpts {pairs, pairSkip, subscriptExempt} ctx f =
-  [ finding (clausePos c) (T.unwords (Set.toList used) <> ": use " <> a <> " and " <> b)
-  | c <- relevantClauses subscriptExempt f
-  , let names = Set.fromList (clauseNames c)
+  [ finding (firstUse used u) (T.unwords (Set.toList used) <> ": use " <> a <> " and " <> b)
+  | u <- relevantUnits subscriptExempt f
+  , let names = Set.fromList (concatMap clauseNames u)
   , Pair a b <- active
   , let used = Set.filter (hasLetterFrom [a, b]) (names Set.\\ defined ctx f)
   , Set.size used == 2

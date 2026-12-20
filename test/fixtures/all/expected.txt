@@ -22,8 +22,8 @@ Bad.agda:37:17: warning [sortLetter] M : Val X should be one of V W
 Bad.agda:37:21: error [prefixType] use the syntax form: ⟦ X ⟧
 Bad.agda:37:29: error [reservedLetter] Y is reserved for Ty, but has type A
 Bad.agda:37:38: error [prefixType] use the syntax form: ⟦ X ⟧
-Bad.agda:41:1: warning [unneededSubscript] M₁ is the only M here; use M
-Bad.agda:44:1: warning [pairSubscript] M M₁: use M and N
+Bad.agda:41:5: warning [unneededSubscript] M₁ is the only M here; use M
+Bad.agda:44:6: warning [pairSubscript] M M₁: use M and N
 Bad.agda:46:1: warning [missingFixity] _+_ has no fixity declaration
 Bad.agda:47:9: warning [letBinding] prefer a where block to let
 Bad.agda:47:24: warning [trailingComment] put the comment above the term
@@ -38,6 +38,7 @@ Bad.agda:60:1: warning [tab] tab character
 Bad.agda:77:16: error [prefixType] use the syntax form: ⟦ A ⟧
 Bad.agda:77:24: warning [sortLetter] M : Val Y should be one of V W
 Bad.agda:77:39: error [prefixType] use the syntax form: ⟦ Y ⟧
+Bad.agda:89:8: warning [pairSubscript] M₁ M₂: use M and N
 More.agda:3:1: warning [importModifierOrder] modifiers go in the order public, using, renaming
 More.agda:3:53: warning [botElim] prefer contradiction to ⊥-elim
 More.agda:5:1: warning [mutualBlock] mutual blocks are obsolete; put signatures before definitions
