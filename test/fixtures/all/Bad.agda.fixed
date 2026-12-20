@@ -74,3 +74,6 @@ loc a₀ = a₁
   where
   a₁ : A
   a₁ = a₀
+
+fn : (F : Ty → ⟦ A ⟧) (M : {Y : Ty} → ⟦ Y ⟧) → A
+fn F M = M

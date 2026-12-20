@@ -73,3 +73,6 @@ loc a₀ = a₁
   where
   a₁ : A
   a₁ = a₀
+
+fn : (F : Ty → Val A) (M : {Y : Ty} → Val Y) → A
+fn F M = M

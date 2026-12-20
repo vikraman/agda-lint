@@ -35,6 +35,9 @@ Bad.agda:53:10: warning [unicodeInstance] use {{ }} instead of ⦃ ⦄
 Bad.agda:56:9: warning [whereLayout] put where on its own line below the clause
 Bad.agda:59:19: warning [rewriteName] bar is a rewrite rule; end its name in one of -β
 Bad.agda:60:1: warning [tab] tab character
+Bad.agda:77:16: error [prefixType] use the syntax form: ⟦ A ⟧
+Bad.agda:77:24: warning [sortLetter] M : Val Y should be one of V W
+Bad.agda:77:39: error [prefixType] use the syntax form: ⟦ Y ⟧
 More.agda:3:1: warning [importModifierOrder] modifiers go in the order public, using, renaming
 More.agda:3:53: warning [botElim] prefer contradiction to ⊥-elim
 More.agda:5:1: warning [mutualBlock] mutual blocks are obsolete; put signatures before definitions

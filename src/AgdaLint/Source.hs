@@ -229,8 +229,34 @@ binders = fromMaybe [] . runTokens (scan binder)
       pure (o : inner ++ [c])
     isBracket t = tokKind t == Delim && tokText t `elem` ["(", ")", "{", "}"]
 
-codomain :: [Token] -> [Text]
-codomain = codomainOf . texts
+-- type of a sorted binder, nothing for function types
+sortOf :: [Text] -> Maybe [Text]
+sortOf ty = case dropWhile telescope (arrowSegments ty) of
+  [t@(_ : _)] -> Just t
+  _           -> Nothing
+  where
+    telescope seg = take 1 seg `elem` [["∀"], ["forall"]] || implicit (0 :: Int) seg
+    -- only implicit or instance groups
+    implicit _ [] = True
+    implicit 0 (t : ts)
+      | t `elem` ["{", "⦃"] = implicit 1 ts
+      | otherwise = False
+    implicit d (t : ts)
+      | t `elem` openers = implicit (d + 1) ts
+      | t `elem` closers = implicit (d - 1) ts
+      | otherwise = implicit d ts
 
-codomainOf :: [Text] -> [Text]
-codomainOf = reverse . takeWhile (/= "→") . reverse
+-- split at top-level arrows
+arrowSegments :: [Text] -> [[Text]]
+arrowSegments = go (0 :: Int) []
+  where
+    go _ acc [] = [reverse acc]
+    go 0 acc (t : ts) | t `elem` ["→", "->"] = reverse acc : go 0 [] ts
+    go d acc (t : ts)
+      | t `elem` openers = go (d + 1) (t : acc) ts
+      | t `elem` closers = go (d - 1) (t : acc) ts
+      | otherwise = go d (t : acc) ts
+
+openers, closers :: [Text]
+openers = ["(", "{", "⦃"]
+closers = [")", "}", "⦄"]

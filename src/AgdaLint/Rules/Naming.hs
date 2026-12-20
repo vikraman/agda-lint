@@ -257,8 +257,8 @@ hasLetterFrom letters v = any (maybe False (T.all isSubscript) . (`T.stripPrefix
 checkSortLetter :: SortOpts -> Check
 checkSortLetter SortOpts {sorts} _ f =
   [ finding (tokPos n) (tokText n <> " : " <> T.unwords cod <> " should be one of " <> T.unwords (sortLetters s))
-  | (ns, cod) <- [(binderNames b, codomain (binderType b)) | l <- codeLines f, b <- binders (codeTokens l)]
-      ++ [(varNames v, codomainOf (varType v)) | v <- srcVariables f]
+  | (ns, Just cod) <- [(binderNames b, sortOf (texts (binderType b))) | l <- codeLines f, b <- binders (codeTokens l)]
+      ++ [(varNames v, sortOf (varType v)) | v <- srcVariables f]
   , Just s <- [find (sortMatches cod) (fromMaybe [] sorts)]
   , n <- ns
   , tokText n /= "_"
@@ -270,8 +270,8 @@ checkReservedLetter SortOpts {sorts} _ f =
   [ finding (tokPos n) (tokText n <> " is reserved for " <> T.unwords (sortNames s) <> ", but has type " <> T.unwords (texts (binderType b)))
   | l <- codeLines f
   , b <- binders (codeTokens l)
-  , let cod = codomain (binderType b)
-  , not (null cod), cod /= ["_"]
+  , Just cod <- [sortOf (texts (binderType b))]
+  , cod /= ["_"]
   -- universes are types too
   , take 1 cod /= ["Set"]
   , n <- binderNames b
